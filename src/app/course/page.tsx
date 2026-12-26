@@ -1,57 +1,45 @@
 import React from "react";
 import type { Metadata } from "next";
-import Header from "@/components/home/Header";
-import Footer from "@/components/home/Footer";
-import CourseHeroSection from "@/components/inner-pages/CourseHeroSection";
-import CourseCatalogAccordion from "@/components/courses/CourseCatalogAccordion";
-import HowItWorkSection from "@/components/home/sections/HowItWorkSection";
-import EditorialCTASection from "@/components/inner-pages/EditorialCTASection";
-import prisma from "@/lib/prisma";
-import { parseCurriculum } from "@/lib/courses";
-import { getSiteImages, sitePhoto } from "@/lib/site-images";
-
-export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Courses — Future Champs Digital Academy",
-  description:
-    "Explore practical diplomas and specialized programs in sports digital marketing, media relations, broadcast production, and athlete branding.",
+  title: "The Course — Diploma in Sports Digital Marketing & Multimedia",
+  description: "A 3-month, 8-module diploma covering sports marketing strategy, media relations, broadcast production, and athlete branding with real stadium field work.",
 };
+import CourseHeroSection from "@/components/inner-pages/CourseHeroSection";
+import CourseOverviewSection from "@/components/inner-pages/CourseOverviewSection";
+import Header from "@/components/home/Header";
+import Footer from "@/components/home/Footer";
+import CurriculumAccordion from "@/components/inner-pages/CurriculumAccordion";
+import CareerOutcomesSection from "@/components/inner-pages/CareerOutcomesSection";
+import HowItWorkSection from "@/components/home/sections/HowItWorkSection";
+import EditorialCTASection from "@/components/inner-pages/EditorialCTASection";
+import { courseData } from "@/data/content";
+import { getSiteImages, sitePhoto } from "@/lib/site-images";
 
-export default async function CoursesPage() {
-  const [rawCourses, photos] = await Promise.all([
-    prisma.course.findMany({
-      where: { published: true },
-      orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-    }),
-    getSiteImages(["course-careers", "course-editorial"]),
-  ]);
-
-  const courses = rawCourses.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    title: c.title,
-    subtitle: c.subtitle,
-    shortDescription: c.shortDescription,
-    overview: c.overview,
-    quote: c.quote,
-    image: c.image,
-    highlights: c.highlights,
-    practicalExperience: c.practicalExperience,
-    careerOpportunities: c.careerOpportunities,
-    modules: parseCurriculum(c.curriculum),
-  }));
+export default async function CoursePage() {
+  const photos = await getSiteImages(["course-careers", "course-editorial"]);
 
   return (
     <>
       <Header />
       <main>
         <CourseHeroSection />
-        <CourseCatalogAccordion
-          courses={courses}
-          careersImageSrc={sitePhoto(photos, "course-careers")}
+
+        <CourseOverviewSection
+          overview={courseData.overview}
+          quote="Sports organizations are actively looking for skilled digital marketing and multimedia professionals."
+          practicalExperience={courseData.practicalExperience}
         />
+
+        <CurriculumAccordion modules={courseData.curriculum} />
+
+        <CareerOutcomesSection
+          imageSrc={sitePhoto(photos, "course-careers")}
+          opportunities={courseData.careerOpportunities}
+        />
+
         <HowItWorkSection />
+
         <EditorialCTASection imageSrc={sitePhoto(photos, "course-editorial")} />
       </main>
       <Footer />
