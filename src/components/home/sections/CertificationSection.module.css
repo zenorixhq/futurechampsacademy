@@ -116,12 +116,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 68px;
-  height: 68px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
-  color: var(--color-accent);
-  background: rgba(0, 216, 180, 0.1);
+  background: rgba(0, 216, 180, 0.08);
   border: 1px solid rgba(0, 216, 180, 0.3);
+}
+
+.sealLogo {
+  width: auto;
+  height: 52px;
+  object-fit: contain;
 }
 
 .sealLabel {

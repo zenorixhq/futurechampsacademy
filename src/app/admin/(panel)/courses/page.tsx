@@ -86,7 +86,7 @@ export default async function AdminCoursesPage() {
                       <div className="adminRowActions">
                         {course.published && (
                           <Link
-                            href={`/course#${course.slug}`}
+                            href={`/course?course=${encodeURIComponent(course.slug)}#programs`}
                             target="_blank"
                             className="adminBtn adminBtnSecondary adminBtnSmall"
                           >

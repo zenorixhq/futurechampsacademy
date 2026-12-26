@@ -43,8 +43,13 @@ const fallbackCourse: ExpandableCourseItem = {
   modules: courseData.curriculum,
 };
 
-export default async function CoursesPage() {
-  const [rawCourses, photos] = await Promise.all([
+export default async function CoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ course?: string }>;
+}) {
+  const [{ course: initialCourse }, rawCourses, photos] = await Promise.all([
+    searchParams,
     prisma.course.findMany({
       where: { published: true },
       orderBy: [{ order: "asc" }, { createdAt: "asc" }],
@@ -78,6 +83,7 @@ export default async function CoursesPage() {
         <CourseCatalogAccordion
           courses={courses}
           careersImageSrc={sitePhoto(photos, "course-careers")}
+          initialSlug={initialCourse}
         />
         <HowItWorkSection />
         <EditorialCTASection imageSrc={sitePhoto(photos, "course-editorial")} />

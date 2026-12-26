@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { scrollReveal } from "@/lib/motion";
 import Asterisk from "@/components/common/Asterisk";
@@ -63,21 +64,15 @@ export default function CertificationSection() {
 
           <div className={styles.badgeCol}>
             <div className={styles.seal}>
-              <span className={styles.sealIcon} aria-hidden="true">
-                <svg
-                  width="36"
-                  height="36"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="8" r="6" />
-                  <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-                </svg>
-              </span>
+              <div className={styles.sealIcon}>
+                <Image
+                  src="/assets/images/itti-logo.png"
+                  alt="ITTI European Certification logo"
+                  width={48}
+                  height={74}
+                  className={styles.sealLogo}
+                />
+              </div>
               <span className={styles.sealLabel}>BARCELONA · EUROPE</span>
               <strong className={styles.sealTitle}>
                 Certified International

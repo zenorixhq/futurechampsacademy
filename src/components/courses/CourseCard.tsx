@@ -126,7 +126,7 @@ export default function CourseCard({
 
   return (
     <Link
-      href={href ?? `/course#${course.slug}`}
+      href={href ?? `/course?course=${encodeURIComponent(course.slug)}#programs`}
       className={`${styles.card} ${className}`}
       aria-label={`View details for ${course.title}`}
     >

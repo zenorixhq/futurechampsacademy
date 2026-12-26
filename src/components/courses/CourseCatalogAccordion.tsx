@@ -30,30 +30,50 @@ export interface ExpandableCourseItem {
 interface CourseCatalogAccordionProps {
   courses: ExpandableCourseItem[];
   careersImageSrc?: string | null;
+  initialSlug?: string;
 }
 
 export default function CourseCatalogAccordion({
   courses,
   careersImageSrc,
+  initialSlug,
 }: CourseCatalogAccordionProps) {
-  const [activeSlug, setActiveSlug] = useState<string | null>(
-    courses[0]?.slug ?? null
-  );
+  const validInitial =
+    initialSlug && courses.some((c) => c.slug === initialSlug)
+      ? initialSlug
+      : courses[0]?.slug ?? null;
+
+  const [activeSlug, setActiveSlug] = useState<string | null>(validInitial);
   const [hasSwitched, setHasSwitched] = useState(false);
 
+  const didInitRef = React.useRef(false);
+
   useEffect(() => {
+    if (didInitRef.current) return;
+    didInitRef.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const queryCourse = params.get("course");
     const hash = window.location.hash.replace(/^#/, "");
-    if (!hash) return;
-    const match = courses.find((c) => c.slug === hash);
-    if (!match) return;
+    const targetSlug =
+      (queryCourse && courses.some((c) => c.slug === queryCourse) && queryCourse) ||
+      (hash && hash !== "programs" && courses.some((c) => c.slug === hash) && hash) ||
+      null;
+
+    if (!targetSlug) return;
 
     const timer = window.setTimeout(() => {
-      if (match.slug !== courses[0]?.slug) {
-        setHasSwitched(true);
-        setActiveSlug(match.slug);
+      setActiveSlug((prev) => {
+        if (targetSlug !== prev) {
+          setHasSwitched(true);
+          return targetSlug;
+        }
+        return prev;
+      });
+      const programsEl = document.getElementById("programs");
+      if (programsEl) {
+        programsEl.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      const el = document.getElementById("course-details");
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 0);
 
     return () => window.clearTimeout(timer);
@@ -73,7 +93,7 @@ export default function CourseCatalogAccordion({
     if (slug !== activeCourse?.slug) {
       setHasSwitched(true);
       setActiveSlug(slug);
-      window.history.replaceState(null, "", `#${slug}`);
+      window.history.replaceState(null, "", `?course=${encodeURIComponent(slug)}#programs`);
     }
     window.requestAnimationFrame(() => {
       const el = document.getElementById("course-details");
@@ -88,7 +108,12 @@ export default function CourseCatalogAccordion({
   return (
     <>
       {showSelector && (
-        <section className={styles.section} aria-label="Course selector">
+        <section
+          id="programs"
+          className={styles.section}
+          aria-label="Course selector"
+          style={{ scrollMarginTop: "80px" }}
+        >
           <div className={styles.container}>
             <div className={styles.header}>
               <span className={styles.eyebrow}>
