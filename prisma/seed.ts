@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { courseData } from '../src/data/content'
 
 // Automatically load .env.local or .env if present
 try {
@@ -199,6 +200,37 @@ async function main() {
     })
     console.log(`Ensured site image: ${img.key}`)
   }
+
+  // Seed default Course (upsert so re-seeding never overwrites admin edits)
+  const defaultCourseSlug = 'diploma-in-sports-digital-marketing-multimedia'
+  await prisma.course.upsert({
+    where: { slug: defaultCourseSlug },
+    update: {},
+    create: {
+      slug: defaultCourseSlug,
+      title: 'Diploma in Sports Digital Marketing & Multimedia',
+      subtitle: '3-Month Regular Program',
+      shortDescription:
+        'An intensive 3-month diploma designed to equip you with the practical skills needed to thrive in modern sports broadcasting, marketing, and media.',
+      overview: courseData.overview,
+      quote:
+        'Sports organizations are actively looking for skilled digital marketing and multimedia professionals.',
+      image: '/assets/images/kannur-warriors-champions.jpg',
+      highlights: [
+        'Mode: Offline & Online / Hybrid',
+        'Stadium Fieldwork & Matchday Access',
+        'Live Industry Expert Sessions',
+        'Placement & Interview Preparation',
+      ],
+      practicalExperience: courseData.practicalExperience,
+      careerOpportunities: courseData.careerOpportunities,
+      curriculum: courseData.curriculum,
+      order: 1,
+      published: true,
+      showOnHome: true,
+    },
+  })
+  console.log(`Ensured course: ${defaultCourseSlug}`)
 
   // Seed admin user
   const email = process.env.ADMIN_EMAIL

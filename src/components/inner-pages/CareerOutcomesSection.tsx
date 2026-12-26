@@ -7,14 +7,17 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
-import { courseData } from "@/data/content";
 import Image from "next/image";
 
 interface CareerOutcomesSectionProps {
   imageSrc?: string | null;
+  opportunities: string[];
 }
 
-export default function CareerOutcomesSection({ imageSrc }: CareerOutcomesSectionProps) {
+export default function CareerOutcomesSection({
+  imageSrc,
+  opportunities,
+}: CareerOutcomesSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
   
   useGSAP(() => {
@@ -35,6 +38,8 @@ export default function CareerOutcomesSection({ imageSrc }: CareerOutcomesSectio
       }
     );
   }, { scope: containerRef });
+
+  if (opportunities.length === 0) return null;
 
   return (
     <section ref={containerRef} className={styles.careerSection}>
@@ -58,9 +63,9 @@ export default function CareerOutcomesSection({ imageSrc }: CareerOutcomesSectio
             <h2 className={`${styles.title} career-anim`}>Work With:</h2>
             
             <div className={styles.careerList}>
-              {courseData.careerOpportunities.map((opportunity, idx) => (
+              {opportunities.map((opportunity, idx) => (
                 <div key={idx} className={`${styles.careerItem} career-anim`}>
-                  <div className={styles.careerNumber}>0{idx + 1}</div>
+                  <div className={styles.careerNumber}>{String(idx + 1).padStart(2, "0")}</div>
                   <div>
                     <h3 className={styles.careerTitle}>{opportunity}</h3>
                   </div>

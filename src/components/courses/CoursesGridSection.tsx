@@ -1,0 +1,67 @@
+"use client";
+
+import React, { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { scrollReveal } from "@/lib/motion";
+import Asterisk from "@/components/common/Asterisk";
+import CourseCard, { type CourseCardData } from "./CourseCard";
+import styles from "./CoursesGridSection.module.css";
+
+interface CoursesGridSectionProps {
+  courses: CourseCardData[];
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+}
+
+export default function CoursesGridSection({
+  courses,
+  eyebrow = "OUR PROGRAMS",
+  title = "Explore Our Courses",
+  description = "Choose a program designed with real clubs, live fieldwork, and industry mentors.",
+}: CoursesGridSectionProps) {
+  const containerRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      scrollReveal(".courses-header-anim", { trigger: containerRef.current });
+      scrollReveal(".course-card-anim", {
+        trigger: containerRef.current,
+        start: "top 75%",
+        stagger: 0.12,
+        from: { y: 50 },
+      });
+    },
+    { scope: containerRef }
+  );
+
+  return (
+    <section ref={containerRef} className={styles.section}>
+      <div className={styles.container}>
+        <div className={`${styles.header} courses-header-anim`}>
+          <span className={styles.eyebrow}>
+            <Asterisk /> {eyebrow}
+          </span>
+          <h2 className={styles.title}>{title}</h2>
+          <p className={styles.desc}>{description}</p>
+        </div>
+
+        {courses.length === 0 ? (
+          <div className={styles.empty}>
+            <p>New programs are coming soon. Check back shortly!</p>
+          </div>
+        ) : (
+          <div className={styles.grid}>
+            {courses.map((course) => (
+              <CourseCard
+                key={course.slug}
+                course={course}
+                className="course-card-anim"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

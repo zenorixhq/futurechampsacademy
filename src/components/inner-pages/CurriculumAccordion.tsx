@@ -6,9 +6,17 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
-import { courseData } from "@/data/content";
+import type { CourseModule } from "@/lib/courses";
 
-export default function CurriculumAccordion() {
+interface CurriculumAccordionProps {
+  modules: CourseModule[];
+  description?: string;
+}
+
+export default function CurriculumAccordion({
+  modules,
+  description = "A comprehensive deep dive into the digital ecosystem of modern sports.",
+}: CurriculumAccordionProps) {
   const containerRef = useRef<HTMLElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -42,13 +50,13 @@ export default function CurriculumAccordion() {
             </span>
             <h2 className={`${styles.title} curriculum-anim`}>What you&apos;ll learn</h2>
             <p className={`${styles.desc} curriculum-anim`}>
-              A comprehensive deep dive into the digital ecosystem of modern sports.
+              {description}
             </p>
           </div>
 
           <div className={styles.accordionCol}>
             <div className={styles.accordionWrapper}>
-              {courseData.curriculum.map((module, idx) => (
+              {modules.map((module, idx) => (
                 <div 
                   key={idx} 
                   className={`${styles.accordionItem} ${openIndex === idx ? styles.active : ''} curriculum-anim`}

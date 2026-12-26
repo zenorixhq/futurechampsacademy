@@ -84,3 +84,23 @@ model Faculty {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }
+
+model Course {
+  id                  String   @id @default(uuid())
+  slug                String   @unique
+  title               String
+  subtitle            String?
+  shortDescription    String?
+  overview            String
+  quote               String?
+  image               String?
+  highlights          String[]
+  practicalExperience String[]
+  careerOpportunities String[]
+  curriculum          Json
+  order               Int      @default(0)
+  published           Boolean  @default(true)
+  showOnHome          Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}

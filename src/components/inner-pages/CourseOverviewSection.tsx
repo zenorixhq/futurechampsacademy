@@ -6,9 +6,18 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
-import { courseData } from "@/data/content";
 
-export default function CourseOverviewSection() {
+interface CourseOverviewSectionProps {
+  overview: string;
+  quote?: string | null;
+  practicalExperience: string[];
+}
+
+export default function CourseOverviewSection({
+  overview,
+  quote,
+  practicalExperience,
+}: CourseOverviewSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
   
   useGSAP(() => {
@@ -42,24 +51,28 @@ export default function CourseOverviewSection() {
             <h2 className={`${styles.title} overview-anim`}>The Industry Demands It.</h2>
             
             <p className={`${styles.desc} overview-anim`}>
-              {courseData.overview}
+              {overview}
             </p>
             
-            <p className={`${styles.quote} overview-anim`}>
-              &quot;Sports organizations are actively looking for skilled digital marketing and multimedia professionals.&quot;
-            </p>
+            {quote && (
+              <p className={`${styles.quote} overview-anim`}>
+                &quot;{quote}&quot;
+              </p>
+            )}
           </div>
 
-          <div className={`${styles.listCol} overview-anim`}>
-            <h3 className={styles.listTitle}>PRACTICAL EXPERIENCE</h3>
-            <ul className={styles.practicalList}>
-              {courseData.practicalExperience.map((item, idx) => (
-                <li key={idx} className={styles.practicalItem}>
-                  <Asterisk /> <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {practicalExperience.length > 0 && (
+            <div className={`${styles.listCol} overview-anim`}>
+              <h3 className={styles.listTitle}>PRACTICAL EXPERIENCE</h3>
+              <ul className={styles.practicalList}>
+                {practicalExperience.map((item, idx) => (
+                  <li key={idx} className={styles.practicalItem}>
+                    <Asterisk /> <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
         </div>
       </div>

@@ -4,19 +4,35 @@ import prisma from "@/lib/prisma"
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://futurechampsdigitalacademy.com'
 
-  // Get all blog posts
-  const posts = await prisma.post.findMany({
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  })
+  // Get all blog posts and published courses
+  const [posts, courses] = await Promise.all([
+    prisma.post.findMany({
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    }),
+    prisma.course.findMany({
+      where: { published: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    }),
+  ])
 
   const blogUrls = posts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
     lastModified: post.updatedAt,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
+  }))
+
+  const courseUrls = courses.map((course) => ({
+    url: `${baseUrl}/course/${course.slug}`,
+    lastModified: course.updatedAt,
+    changeFrequency: 'monthly' as const,
+    priority: 0.9,
   }))
 
   return [
@@ -62,6 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'yearly',
       priority: 0.5,
     },
+    ...courseUrls,
     ...blogUrls,
   ]
 }

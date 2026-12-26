@@ -10,6 +10,8 @@ const LINKS = [
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/placements", label: "Placements" },
   { href: "/admin/faculty", label: "Faculty & Team" },
+  { href: "/admin/courses", label: "Courses" },
+  { href: "/admin/settings", label: "Account" },
 ];
 
 export default function AdminNav() {
