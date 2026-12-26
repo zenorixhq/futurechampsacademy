@@ -64,12 +64,13 @@ export default function CertificationSection() {
 
           <div className={styles.badgeCol}>
             <div className={styles.seal}>
+              <span className={styles.sealTag}>CERTIFIED EUROPEAN INSTITUTE</span>
               <div className={styles.sealIcon}>
                 <Image
                   src="/assets/images/itti-logo.png"
                   alt="ITTI European Certification logo"
-                  width={48}
-                  height={74}
+                  width={490}
+                  height={753}
                   className={styles.sealLogo}
                 />
               </div>

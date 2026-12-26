@@ -70,11 +70,26 @@ export default function CourseCatalogAccordion({
         }
         return prev;
       });
-      const programsEl = document.getElementById("programs");
-      if (programsEl) {
-        programsEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }, 0);
+
+      window.requestAnimationFrame(() => {
+        const cardEl = document.getElementById(targetSlug);
+        const gridEl = cardEl?.parentElement;
+        if (cardEl && gridEl && gridEl.scrollWidth > gridEl.clientWidth) {
+          gridEl.scrollTo({ left: cardEl.offsetLeft, behavior: "smooth" });
+        }
+
+        const detailsEl = document.getElementById("course-details");
+        if (!detailsEl) return;
+
+        if (window.matchMedia("(max-width: 767px)").matches) {
+          detailsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          const detailsTop = detailsEl.getBoundingClientRect().top + window.scrollY;
+          const targetY = Math.max(0, detailsTop - window.innerHeight * 0.48);
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+        }
+      });
+    }, 50);
 
     return () => window.clearTimeout(timer);
   }, [courses]);

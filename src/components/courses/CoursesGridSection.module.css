@@ -47,14 +47,45 @@
 }
 
 .grid {
+  --grid-gap: clamp(24px, 3vw, 32px);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: clamp(24px, 3vw, 32px);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--grid-gap)) / 2);
+  gap: var(--grid-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 216, 180, 0.45) rgba(255, 255, 255, 0.06);
 }
 
-@media (max-width: 640px) {
+.grid > * {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.grid::-webkit-scrollbar {
+  height: 6px;
+}
+
+.grid::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.grid::-webkit-scrollbar-thumb {
+  background: rgba(0, 216, 180, 0.45);
+  border-radius: 999px;
+}
+
+@media (max-width: 767px) {
   .grid {
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
     grid-template-columns: 1fr;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding-bottom: 0;
   }
 }
 

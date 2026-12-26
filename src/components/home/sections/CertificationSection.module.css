@@ -112,21 +112,35 @@
   box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.8);
 }
 
+.sealTag {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 216, 180, 0.12);
+  border: 1px solid rgba(0, 216, 180, 0.3);
+  font-family: var(--font-main), sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
 .sealIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: rgba(0, 216, 180, 0.08);
-  border: 1px solid rgba(0, 216, 180, 0.3);
+  width: 72px;
+  height: 110px;
+  background: transparent;
+  border: none;
 }
 
 .sealLogo {
-  width: auto;
-  height: 52px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  display: block;
 }
 
 .sealLabel {
