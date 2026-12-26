@@ -32,8 +32,8 @@ export default function FAQSection() {
 
   const faqs = [
     {
-      question: "Who is this diploma for?",
-      answer: "This program is designed for aspiring sports media professionals, current marketing students, or content creators who want to specialize in the sports industry."
+      question: "Who are these programs for?",
+      answer: "Our programs are designed for aspiring sports media professionals, current marketing students, or content creators who want to specialize in the sports industry."
     },
     {
       question: "Do I need prior experience in sports marketing?",
@@ -64,7 +64,7 @@ export default function FAQSection() {
             </span>
             <h2 className={`${styles.title} faq-anim`}>Got questions?</h2>
             <p className={`${styles.desc} faq-anim`}>
-              Find answers to the most common questions about the diploma program.
+              Find answers to the most common questions about our programs.
             </p>
           </div>
 

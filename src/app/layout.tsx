@@ -10,9 +10,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Future Champs Digital Academy — Diploma in Sports Digital Marketing & Multimedia",
+  title: "Future Champs Digital Academy — Sports Digital Marketing & Media Programs",
   description:
-    "Turn your passion for sports into a profession. 3-month diploma in Sports Digital Marketing & Multimedia with stadium access, live broadcast production, and official Kannur Warriors FC accreditation.",
+    "Turn your passion for sports into a profession. Practical diplomas and specialized programs in sports digital marketing, media relations, and broadcast production with Kannur Warriors FC accreditation.",
   robots: { index: true, follow: true },
 };
 

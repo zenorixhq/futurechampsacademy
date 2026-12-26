@@ -7,12 +7,12 @@ import Footer from "@/components/home/Footer";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Future Champs Digital Academy | Diploma in Sports Digital Marketing",
-  description: "Diploma in Sports Digital Marketing & Multimedia. 3 Months, 8 Modules, Field Work with Kannur Warriors FC. Not An Agency.",
+  title: "Future Champs Digital Academy | Sports Digital Marketing & Media Programs",
+  description: "Practical diplomas and specialized programs in sports digital marketing, media relations, and multimedia production with Kannur Warriors FC fieldwork.",
   keywords: ["Sports Digital Marketing", "Football Media", "Kannur Warriors FC", "Sports Management", "Digital Academy"],
   openGraph: {
     title: "Future Champs Digital Academy",
-    description: "Turn your passion for sports into a profession! Diploma in Sports Digital Marketing & Multimedia.",
+    description: "Turn your passion for sports into a profession with practical sports digital marketing and multimedia programs.",
     images: ["/assets/images/kannur-warriors-logo.png"],
   },
 };

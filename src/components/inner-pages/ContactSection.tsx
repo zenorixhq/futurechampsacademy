@@ -36,7 +36,7 @@ export default function ContactSection() {
           <div className={`${styles.infoCol} contact-anim`}>
             <h3 className={styles.heading}>We&apos;d love to hear from you.</h3>
             <p className={styles.desc}>
-              Whether you have a question about the diploma, admissions, or our partnership with Kannur Warriors FC, our team is ready to answer all your questions.
+              Whether you have a question about our courses, admissions, or our partnership with Kannur Warriors FC, our team is ready to answer all your questions.
             </p>
 
             <div className={styles.infoList}>

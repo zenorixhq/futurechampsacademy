@@ -93,7 +93,7 @@ export default function Header() {
             <span className={styles.mobileNavIndex}>02</span> About Us
           </Link>
           <Link href="/course" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
-            <span className={styles.mobileNavIndex}>03</span> Curriculum
+            <span className={styles.mobileNavIndex}>03</span> Courses
           </Link>
           <Link href="/faculty" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
             <span className={styles.mobileNavIndex}>04</span> Faculty

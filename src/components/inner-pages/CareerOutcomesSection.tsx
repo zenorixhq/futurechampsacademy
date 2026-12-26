@@ -9,35 +9,48 @@ import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
 import Image from "next/image";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 interface CareerOutcomesSectionProps {
   imageSrc?: string | null;
   opportunities: string[];
+  animateOnMount?: boolean;
 }
 
 export default function CareerOutcomesSection({
   imageSrc,
   opportunities,
+  animateOnMount = false,
 }: CareerOutcomesSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
-  
-  useGSAP(() => {
-    gsap.registerPlugin(ScrollTrigger);
 
-    gsap.fromTo(".career-anim", 
-      { y: 40, opacity: 0 },
-      {
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 75%",
-        },
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        stagger: 0.15,
-        ease: "power2.out",
-      }
-    );
-  }, { scope: containerRef });
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.fromTo(
+        ".career-anim",
+        { y: animateOnMount ? 20 : 40, opacity: 0 },
+        {
+          ...(animateOnMount
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: containerRef.current,
+                  start: "top 90%",
+                },
+              }),
+          y: 0,
+          opacity: 1,
+          duration: animateOnMount ? 0.5 : 0.9,
+          stagger: animateOnMount ? 0.06 : 0.12,
+          ease: "power2.out",
+        }
+      );
+    },
+    { scope: containerRef, dependencies: [animateOnMount] }
+  );
 
   if (opportunities.length === 0) return null;
 

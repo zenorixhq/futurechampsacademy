@@ -8,36 +8,49 @@ import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
 import type { CourseModule } from "@/lib/courses";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 interface CurriculumAccordionProps {
   modules: CourseModule[];
   description?: string;
+  animateOnMount?: boolean;
 }
 
 export default function CurriculumAccordion({
   modules,
   description = "A comprehensive deep dive into the digital ecosystem of modern sports.",
+  animateOnMount = false,
 }: CurriculumAccordionProps) {
   const containerRef = useRef<HTMLElement>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  useGSAP(() => {
-    gsap.registerPlugin(ScrollTrigger);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.registerPlugin(ScrollTrigger);
 
-    gsap.fromTo(".curriculum-anim", 
-      { y: 40, opacity: 0 },
-      {
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 75%",
-        },
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        stagger: 0.1,
-        ease: "power2.out",
-      }
-    );
-  }, { scope: containerRef });
+      gsap.fromTo(
+        ".curriculum-anim",
+        { y: animateOnMount ? 20 : 40, opacity: 0 },
+        {
+          ...(animateOnMount
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: containerRef.current,
+                  start: "top 90%",
+                },
+              }),
+          y: 0,
+          opacity: 1,
+          duration: animateOnMount ? 0.45 : 0.9,
+          stagger: animateOnMount ? 0.05 : 0.08,
+          ease: "power2.out",
+        }
+      );
+    },
+    { scope: containerRef, dependencies: [animateOnMount] }
+  );
 
   return (
     <section ref={containerRef} className={styles.curriculumSection}>

@@ -21,6 +21,11 @@
   box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 216, 180, 0.2);
 }
 
+.cardActive {
+  border-color: var(--color-accent);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--color-accent);
+}
+
 .bgImage {
   object-fit: cover;
   opacity: 0.22;

@@ -9,21 +9,26 @@ import styles from "./CoursesGridSection.module.css";
 
 interface CoursesGridSectionProps {
   courses: CourseCardData[];
+  id?: string;
   eyebrow?: string;
   title?: string;
   description?: string;
+  hideWhenEmpty?: boolean;
 }
 
 export default function CoursesGridSection({
   courses,
+  id,
   eyebrow = "OUR PROGRAMS",
   title = "Explore Our Courses",
   description = "Choose a program designed with real clubs, live fieldwork, and industry mentors.",
+  hideWhenEmpty = false,
 }: CoursesGridSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
+      if (hideWhenEmpty && courses.length === 0) return;
       scrollReveal(".courses-header-anim", { trigger: containerRef.current });
       scrollReveal(".course-card-anim", {
         trigger: containerRef.current,
@@ -35,8 +40,12 @@ export default function CoursesGridSection({
     { scope: containerRef }
   );
 
+  if (hideWhenEmpty && courses.length === 0) {
+    return null;
+  }
+
   return (
-    <section ref={containerRef} className={styles.section}>
+    <section ref={containerRef} id={id} className={styles.section}>
       <div className={styles.container}>
         <div className={`${styles.header} courses-header-anim`}>
           <span className={styles.eyebrow}>

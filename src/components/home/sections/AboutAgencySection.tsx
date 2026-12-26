@@ -47,8 +47,8 @@ const defaultIconBoxes = [
 ];
 
 export default function AboutAgencySection({
-  subtitle = "ABOUT THE DIPLOMA",
-  title = "Why is this course relevant right now?",
+  subtitle = "ABOUT THE ACADEMY",
+  title = "Why are our programs relevant right now?",
   description = "The sports industry is going digital. From European clubs, FIFA, federations, IPL, ISL, academies, agencies, startups, and athlete branding, the demand for sports digital marketing and multimedia professionals is growing rapidly.",
   buttonText = "DISCOVER MORE",
   buttonLink = "/about",

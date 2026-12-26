@@ -10,7 +10,7 @@ import EditorialCTASection from "@/components/inner-pages/EditorialCTASection";
 export const metadata: Metadata = {
   title: "Contact — Future Champs Digital Academy",
   description:
-    "Questions about the diploma, admissions, or our Kannur Warriors FC partnership? Get in touch with the Future Champs team.",
+    "Questions about our courses, admissions, or our Kannur Warriors FC partnership? Get in touch with the Future Champs team.",
 };
 
 export default function ContactPage() {

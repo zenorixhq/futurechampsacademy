@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
 import CourseCard from "./CourseCard";
 import CourseOverviewSection from "@/components/inner-pages/CourseOverviewSection";
@@ -33,84 +36,258 @@ export default function CourseCatalogAccordion({
   courses,
   careersImageSrc,
 }: CourseCatalogAccordionProps) {
-  const [expandedSlug, setExpandedSlug] = useState<string | null>(
+  const [activeSlug, setActiveSlug] = useState<string | null>(
     courses[0]?.slug ?? null
   );
+  const [hasSwitched, setHasSwitched] = useState(false);
 
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, "");
-    if (hash && courses.some((c) => c.slug === hash)) {
-      setExpandedSlug(hash);
-      const el = document.getElementById(hash);
+    if (!hash) return;
+    const match = courses.find((c) => c.slug === hash);
+    if (!match) return;
+
+    const timer = window.setTimeout(() => {
+      if (match.slug !== courses[0]?.slug) {
+        setHasSwitched(true);
+        setActiveSlug(match.slug);
+      }
+      const el = document.getElementById("course-details");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [courses]);
 
-  const activeCourse = courses.find((c) => c.slug === expandedSlug) ?? null;
+  useEffect(() => {
+    if (!hasSwitched) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    return () => window.clearTimeout(timer);
+  }, [activeSlug, hasSwitched]);
+
+  const activeCourse =
+    courses.find((c) => c.slug === activeSlug) ?? courses[0] ?? null;
+
+  const handleSelectCourse = (slug: string) => {
+    if (slug !== activeCourse?.slug) {
+      setHasSwitched(true);
+      setActiveSlug(slug);
+      window.history.replaceState(null, "", `#${slug}`);
+    }
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById("course-details");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  if (!activeCourse) return null;
+
+  const showSelector = courses.length > 1;
 
   return (
     <>
-      <section className={styles.section}>
-        <div className={styles.container}>
-          <div className={styles.header}>
-            <span className={styles.eyebrow}>
-              <Asterisk /> OUR PROGRAMS
-            </span>
-            <h2 className={styles.title}>Explore Our Courses</h2>
-            <p className={styles.desc}>
-              Click any program below to expand its full overview, curriculum modules, and career opportunities.
-            </p>
-          </div>
-
-          {courses.length === 0 ? (
-            <div className={styles.empty}>
-              <p>New programs are coming soon. Check back shortly!</p>
+      {showSelector && (
+        <section className={styles.section} aria-label="Course selector">
+          <div className={styles.container}>
+            <div className={styles.header}>
+              <span className={styles.eyebrow}>
+                <Asterisk /> OUR PROGRAMS
+              </span>
+              <h2 className={styles.title}>Explore Our Courses</h2>
+              <p className={styles.desc}>
+                Select a program below to view its full overview, curriculum modules, and career opportunities.
+              </p>
             </div>
-          ) : (
+
             <div className={styles.grid}>
               {courses.map((course) => {
-                const isExpanded = expandedSlug === course.slug;
+                const isSelected = activeCourse.slug === course.slug;
                 return (
                   <div key={course.id} id={course.slug}>
                     <CourseCard
                       course={course}
-                      isExpanded={isExpanded}
-                      onToggle={() =>
-                        setExpandedSlug((prev) =>
-                          prev === course.slug ? null : course.slug
-                        )
-                      }
+                      isExpanded={isSelected}
+                      onToggle={() => handleSelectCourse(course.slug)}
                     />
                   </div>
                 );
               })}
             </div>
-          )}
-        </div>
-      </section>
-
-      {activeCourse && (
-        <div
-          id={`details-${activeCourse.slug}`}
-          style={{
-            borderTop: "1px solid var(--color-border)",
-            background: "rgba(4, 12, 20, 0.55)",
-          }}
-        >
-          <CourseOverviewSection
-            overview={activeCourse.overview}
-            quote={activeCourse.quote}
-            practicalExperience={activeCourse.practicalExperience}
-          />
-          {activeCourse.modules.length > 0 && (
-            <CurriculumAccordion modules={activeCourse.modules} />
-          )}
-          <CareerOutcomesSection
-            imageSrc={careersImageSrc}
-            opportunities={activeCourse.careerOpportunities}
-          />
-        </div>
+          </div>
+        </section>
       )}
+
+      <div
+        id="course-details"
+        key={activeCourse.id}
+        style={{
+          scrollMarginTop: "80px",
+          borderTop: showSelector ? "1px solid var(--color-border)" : undefined,
+          background: showSelector ? "rgba(4, 12, 20, 0.55)" : undefined,
+        }}
+      >
+        {showSelector && (
+          <div
+            style={{
+              maxWidth: "1300px",
+              margin: "0 auto",
+              padding: "clamp(48px, 6vw, 72px) clamp(20px, 5vw, 40px) 0",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              gap: "20px",
+            }}
+          >
+            <div>
+              {activeCourse.subtitle && (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    color: "var(--color-accent)",
+                    marginBottom: "12px",
+                  }}
+                >
+                  <Asterisk /> {activeCourse.subtitle}
+                </span>
+              )}
+              <h2
+                style={{
+                  fontSize: "clamp(28px, 4vw, 44px)",
+                  fontWeight: 700,
+                  lineHeight: 1.12,
+                  letterSpacing: "-0.02em",
+                  color: "#fff",
+                  margin: 0,
+                }}
+              >
+                {activeCourse.title}
+              </h2>
+            </div>
+
+            <Link href="/contact" className="btn-primary">
+              <span>Enquire About This Course</span>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </Link>
+          </div>
+        )}
+
+        <CourseOverviewSection
+          overview={activeCourse.overview}
+          quote={activeCourse.quote}
+          practicalExperience={activeCourse.practicalExperience}
+          animateOnMount={hasSwitched}
+        />
+
+        {activeCourse.modules.length > 0 ? (
+          <CurriculumAccordion
+            modules={activeCourse.modules}
+            animateOnMount={hasSwitched}
+          />
+        ) : (
+          <section
+            style={{
+              padding: "clamp(60px, 8vw, 100px) clamp(20px, 5vw, 40px)",
+              maxWidth: "1300px",
+              margin: "0 auto",
+            }}
+          >
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                fontSize: "14px",
+                fontWeight: 700,
+                letterSpacing: "2px",
+                textTransform: "uppercase",
+                color: "var(--color-accent)",
+                marginBottom: "16px",
+              }}
+            >
+              <Asterisk /> CURRICULUM
+            </span>
+            <h2
+              style={{
+                fontSize: "clamp(32px, 4vw, 48px)",
+                fontWeight: 700,
+                color: "#fff",
+                margin: "0 0 14px 0",
+              }}
+            >
+              What you&apos;ll learn
+            </h2>
+            <p
+              style={{
+                color: "var(--color-text-muted)",
+                fontSize: "17px",
+                lineHeight: 1.6,
+                margin: "0 0 24px 0",
+                maxWidth: "640px",
+              }}
+            >
+              Curriculum modules for this program are being finalized. Get in touch with our team for the latest syllabus.
+            </p>
+            <Link href="/contact" className="btn-secondary">
+              Request Syllabus
+            </Link>
+          </section>
+        )}
+
+        <CareerOutcomesSection
+          imageSrc={careersImageSrc}
+          opportunities={activeCourse.careerOpportunities}
+          animateOnMount={hasSwitched}
+        />
+
+        {!showSelector && (
+          <div
+            style={{
+              maxWidth: "1300px",
+              margin: "0 auto",
+              padding: "0 clamp(20px, 5vw, 40px) clamp(40px, 6vw, 72px)",
+            }}
+          >
+            <Link href="/contact" className="btn-primary">
+              <span>Enquire About This Course</span>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </Link>
+          </div>
+        )}
+      </div>
     </>
   );
 }

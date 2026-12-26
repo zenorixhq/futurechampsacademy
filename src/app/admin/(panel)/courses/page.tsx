@@ -73,7 +73,14 @@ export default async function AdminCoursesPage() {
                         {course.showOnHome && <span className="adminBadge">Home</span>}
                       </div>
                     </td>
-                    <td>{moduleCount}</td>
+                    <td>
+                      {moduleCount}
+                      {course.published && moduleCount === 0 && (
+                        <div className="adminMuted" style={{ fontSize: 12 }}>
+                          No modules
+                        </div>
+                      )}
+                    </td>
                     <td>{course.order}</td>
                     <td>
                       <div className="adminRowActions">

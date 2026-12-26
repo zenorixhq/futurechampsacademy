@@ -7,37 +7,50 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
 
+import { prefersReducedMotion } from "@/lib/motion";
+
 interface CourseOverviewSectionProps {
   overview: string;
   quote?: string | null;
   practicalExperience: string[];
+  animateOnMount?: boolean;
 }
 
 export default function CourseOverviewSection({
   overview,
   quote,
   practicalExperience,
+  animateOnMount = false,
 }: CourseOverviewSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
-  
-  useGSAP(() => {
-    gsap.registerPlugin(ScrollTrigger);
 
-    gsap.fromTo(".overview-anim", 
-      { y: 50, opacity: 0 },
-      {
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 70%",
-        },
-        y: 0,
-        opacity: 1,
-        duration: 1.2,
-        stagger: 0.2,
-        ease: "power3.out",
-      }
-    );
-  }, { scope: containerRef });
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.fromTo(
+        ".overview-anim",
+        { y: animateOnMount ? 24 : 50, opacity: 0 },
+        {
+          ...(animateOnMount
+            ? {}
+            : {
+                scrollTrigger: {
+                  trigger: containerRef.current,
+                  start: "top 90%",
+                },
+              }),
+          y: 0,
+          opacity: 1,
+          duration: animateOnMount ? 0.55 : 1.0,
+          stagger: animateOnMount ? 0.08 : 0.15,
+          ease: "power3.out",
+        }
+      );
+    },
+    { scope: containerRef, dependencies: [animateOnMount] }
+  );
 
   return (
     <section ref={containerRef} className={styles.overviewSection}>

@@ -45,10 +45,27 @@ function parseLines(raw: FormDataEntryValue | null): string[] {
     .filter(Boolean);
 }
 
+async function ensureUniqueSlug(raw: string, excludeId?: string): Promise<string> {
+  const base = slugify(raw) || "course";
+  let candidate = base;
+  let suffix = 2;
+
+  while (true) {
+    const existing = await prisma.course.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    if (!existing || (excludeId && existing.id === excludeId)) {
+      return candidate;
+    }
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+}
+
 function parseCourseForm(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const rawSlug = String(formData.get("slug") ?? "").trim();
-  const slug = slugify(rawSlug || title);
   const subtitle = String(formData.get("subtitle") ?? "").trim() || null;
   const shortDescription = String(formData.get("shortDescription") ?? "").trim() || null;
   const overview = String(formData.get("overview") ?? "").trim();
@@ -74,7 +91,7 @@ function parseCourseForm(formData: FormData) {
 
   return {
     title,
-    slug,
+    rawSlug,
     subtitle,
     shortDescription,
     overview,
@@ -92,9 +109,7 @@ function parseCourseForm(formData: FormData) {
 function revalidateCourses() {
   revalidatePath("/");
   revalidatePath("/course");
-  revalidatePath("/course/[slug]", "page");
   revalidatePath("/admin/courses");
-  revalidatePath("/sitemap.xml");
 }
 
 export async function createCourse(
@@ -103,25 +118,28 @@ export async function createCourse(
 ): Promise<CourseFormState> {
   await requireSession();
 
-  const data = parseCourseForm(formData);
-  if (!data.title || !data.slug || !data.overview) {
-    return { error: "Title, slug, and overview are required." };
+  const { rawSlug, ...data } = parseCourseForm(formData);
+  if (!data.title || !data.overview) {
+    return { error: "Title and overview are required." };
   }
 
   const image = await resolveImage(formData);
   if (image.error) return { error: image.error };
 
+  const slug = await ensureUniqueSlug(rawSlug || data.title);
+
   try {
     await prisma.course.create({
       data: {
         ...data,
+        slug,
         curriculum: data.curriculum as unknown as object[],
         image: image.url ?? null,
       },
     });
   } catch (e) {
     if (isUniqueSlugError(e)) {
-      return { error: "That slug is already used by another course." };
+      return { error: "A course with a similar title was just created. Please try saving again." };
     }
     console.error(e);
     return { error: "Could not save the course. Please try again." };
@@ -140,26 +158,29 @@ export async function updateCourse(
   const id = String(formData.get("id") ?? "").trim();
   if (!id) return { error: "Missing course id." };
 
-  const data = parseCourseForm(formData);
-  if (!data.title || !data.slug || !data.overview) {
-    return { error: "Title, slug, and overview are required." };
+  const { rawSlug, ...data } = parseCourseForm(formData);
+  if (!data.title || !data.overview) {
+    return { error: "Title and overview are required." };
   }
 
   const image = await resolveImage(formData);
   if (image.error) return { error: image.error };
+
+  const slug = await ensureUniqueSlug(rawSlug || data.title, id);
 
   try {
     await prisma.course.update({
       where: { id },
       data: {
         ...data,
+        slug,
         curriculum: data.curriculum as unknown as object[],
         image: image.url ?? null,
       },
     });
   } catch (e) {
     if (isUniqueSlugError(e)) {
-      return { error: "That slug is already used by another course." };
+      return { error: "Could not update course identifier. Please try saving again." };
     }
     console.error(e);
     return { error: "Could not update the course. Please try again." };

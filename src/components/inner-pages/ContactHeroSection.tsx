@@ -8,7 +8,7 @@ export default async function ContactHeroSection() {
       eyebrow="Get in Touch"
       titleTop="Start your"
       titleBottom="journey here."
-      desc="Whether you have a question about the diploma, admissions, or our partnership with Kannur Warriors FC, our team is ready to help."
+      desc="Whether you have a question about our courses, admissions, or our partnership with Kannur Warriors FC, our team is ready to help."
       ghost="CONTACT"
       placeholderLabel="Contact Hero Image"
       {...(isRealImage(img?.url) ? { imageSrc: img.url, imageAlt: img.alt ?? "Contact" } : {})}

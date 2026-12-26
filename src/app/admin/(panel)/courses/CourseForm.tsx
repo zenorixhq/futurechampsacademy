@@ -2,7 +2,7 @@
 
 import React, { useActionState, useState } from "react";
 import type { Course } from "@prisma/client";
-import { parseCurriculum, slugify, type CourseModule } from "@/lib/courses";
+import { parseCurriculum, type CourseModule } from "@/lib/courses";
 import { compressImageFile } from "@/lib/compress-image";
 import type { CourseFormState } from "./actions";
 
@@ -27,9 +27,6 @@ function toEditable(modules: CourseModule[]): EditableModule[] {
 
 export default function CourseForm({ action, course }: CourseFormProps) {
   const [state, formAction, pending] = useActionState(action, undefined);
-  const [title, setTitle] = useState(course?.title ?? "");
-  const [slug, setSlug] = useState(course?.slug ?? "");
-  const [slugEdited, setSlugEdited] = useState(Boolean(course));
   const [imageNote, setImageNote] = useState<string | null>(null);
   const [modules, setModules] = useState<EditableModule[]>(() =>
     course ? toEditable(parseCurriculum(course.curriculum)) : []
@@ -58,13 +55,6 @@ export default function CourseForm({ action, course }: CourseFormProps) {
       }
     } catch {
       setImageNote(null);
-    }
-  };
-
-  const handleTitleChange = (value: string) => {
-    setTitle(value);
-    if (!slugEdited) {
-      setSlug(slugify(value));
     }
   };
 
@@ -107,6 +97,7 @@ export default function CourseForm({ action, course }: CourseFormProps) {
     <form action={formAction}>
       {state?.error && <p className="adminFormError">{state.error}</p>}
       {course && <input type="hidden" name="id" value={course.id} />}
+      {course?.slug && <input type="hidden" name="slug" value={course.slug} />}
       <input type="hidden" name="curriculumJson" value={serializedCurriculum} />
 
       <div className="adminField">
@@ -115,30 +106,10 @@ export default function CourseForm({ action, course }: CourseFormProps) {
           id="title"
           name="title"
           className="adminInput"
-          value={title}
-          onChange={(e) => handleTitleChange(e.target.value)}
+          defaultValue={course?.title ?? ""}
           placeholder="e.g. Diploma in Sports Digital Marketing & Multimedia"
           required
         />
-      </div>
-
-      <div className="adminField">
-        <label htmlFor="slug">URL Slug</label>
-        <input
-          id="slug"
-          name="slug"
-          className="adminInput"
-          value={slug}
-          onChange={(e) => {
-            setSlugEdited(true);
-            setSlug(e.target.value);
-          }}
-          placeholder="diploma-in-sports-digital-marketing"
-          required
-        />
-        <span className="adminMuted">
-          Used in the page URL: /course/{slug || "your-course-slug"}
-        </span>
       </div>
 
       <div className="adminField">
@@ -153,7 +124,7 @@ export default function CourseForm({ action, course }: CourseFormProps) {
       </div>
 
       <div className="adminField">
-        <label htmlFor="shortDescription">Short Description (hero & SEO)</label>
+        <label htmlFor="shortDescription">Short Description (optional summary)</label>
         <textarea
           id="shortDescription"
           name="shortDescription"
@@ -165,7 +136,7 @@ export default function CourseForm({ action, course }: CourseFormProps) {
       </div>
 
       <div className="adminField">
-        <label htmlFor="highlights">Card Highlights (one checkmark row per line)</label>
+        <label htmlFor="highlights">Card Highlights (one checkmark row per line, shown on / and /course)</label>
         <textarea
           id="highlights"
           name="highlights"
@@ -179,7 +150,7 @@ export default function CourseForm({ action, course }: CourseFormProps) {
       </div>
 
       <div className="adminField">
-        <label htmlFor="overview">Overview Paragraph (course detail page)</label>
+        <label htmlFor="overview">Overview Paragraph (shown when selected on /course)</label>
         <textarea
           id="overview"
           name="overview"

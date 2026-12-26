@@ -75,7 +75,7 @@ export default function CourseCard({
 
         <div className={styles.footer}>
           <span className={styles.cta}>
-            {onToggle ? (isExpanded ? "Hide Details" : "See More") : "See More"}
+            {onToggle ? (isExpanded ? "Viewing Details" : "See More") : "See More"}
             <svg
               width="18"
               height="18"
@@ -115,8 +115,8 @@ export default function CourseCard({
       <button
         type="button"
         onClick={onToggle}
-        className={`${styles.card} ${className}`}
-        aria-expanded={isExpanded}
+        className={`${styles.card} ${isExpanded ? styles.cardActive : ""} ${className}`}
+        aria-pressed={isExpanded}
         style={{ textAlign: "left", cursor: "pointer", font: "inherit" }}
       >
         {inner}
