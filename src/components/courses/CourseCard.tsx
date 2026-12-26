@@ -16,15 +16,20 @@ export interface CourseCardData {
 interface CourseCardProps {
   course: CourseCardData;
   className?: string;
+  onToggle?: () => void;
+  isExpanded?: boolean;
+  href?: string;
 }
 
-export default function CourseCard({ course, className = "" }: CourseCardProps) {
-  return (
-    <Link
-      href={`/course/${course.slug}`}
-      className={`${styles.card} ${className}`}
-      aria-label={`View details for ${course.title}`}
-    >
+export default function CourseCard({
+  course,
+  className = "",
+  onToggle,
+  isExpanded = false,
+  href,
+}: CourseCardProps) {
+  const inner = (
+    <>
       {course.image && (
         <Image
           src={course.image}
@@ -70,7 +75,7 @@ export default function CourseCard({ course, className = "" }: CourseCardProps) 
 
         <div className={styles.footer}>
           <span className={styles.cta}>
-            See More
+            {onToggle ? (isExpanded ? "Hide Details" : "See More") : "See More"}
             <svg
               width="18"
               height="18"
@@ -81,13 +86,51 @@ export default function CourseCard({ course, className = "" }: CourseCardProps) 
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
+              style={
+                onToggle
+                  ? {
+                      transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                      transition: "transform 0.25s ease",
+                    }
+                  : undefined
+              }
             >
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
+              {onToggle ? (
+                <polyline points="6 9 12 15 18 9" />
+              ) : (
+                <>
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </>
+              )}
             </svg>
           </span>
         </div>
       </div>
+    </>
+  );
+
+  if (onToggle) {
+    return (
+      <button
+        type="button"
+        onClick={onToggle}
+        className={`${styles.card} ${className}`}
+        aria-expanded={isExpanded}
+        style={{ textAlign: "left", cursor: "pointer", font: "inherit" }}
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={href ?? `/course#${course.slug}`}
+      className={`${styles.card} ${className}`}
+      aria-label={`View details for ${course.title}`}
+    >
+      {inner}
     </Link>
   );
 }

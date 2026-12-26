@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import Header from "@/components/home/Header";
 import Footer from "@/components/home/Footer";
 import CourseHeroSection from "@/components/inner-pages/CourseHeroSection";
-import CoursesGridSection from "@/components/courses/CoursesGridSection";
+import CourseCatalogAccordion from "@/components/courses/CourseCatalogAccordion";
+import HowItWorkSection from "@/components/home/sections/HowItWorkSection";
 import EditorialCTASection from "@/components/inner-pages/EditorialCTASection";
 import prisma from "@/lib/prisma";
+import { parseCurriculum } from "@/lib/courses";
 import { getSiteImages, sitePhoto } from "@/lib/site-images";
 
 export const revalidate = 60;
@@ -17,27 +19,39 @@ export const metadata: Metadata = {
 };
 
 export default async function CoursesPage() {
-  const [courses, photos] = await Promise.all([
+  const [rawCourses, photos] = await Promise.all([
     prisma.course.findMany({
       where: { published: true },
       orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-      select: {
-        slug: true,
-        title: true,
-        subtitle: true,
-        image: true,
-        highlights: true,
-      },
     }),
-    getSiteImages(["course-editorial"]),
+    getSiteImages(["course-careers", "course-editorial"]),
   ]);
+
+  const courses = rawCourses.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    title: c.title,
+    subtitle: c.subtitle,
+    shortDescription: c.shortDescription,
+    overview: c.overview,
+    quote: c.quote,
+    image: c.image,
+    highlights: c.highlights,
+    practicalExperience: c.practicalExperience,
+    careerOpportunities: c.careerOpportunities,
+    modules: parseCurriculum(c.curriculum),
+  }));
 
   return (
     <>
       <Header />
       <main>
         <CourseHeroSection />
-        <CoursesGridSection courses={courses} />
+        <CourseCatalogAccordion
+          courses={courses}
+          careersImageSrc={sitePhoto(photos, "course-careers")}
+        />
+        <HowItWorkSection />
         <EditorialCTASection imageSrc={sitePhoto(photos, "course-editorial")} />
       </main>
       <Footer />
