@@ -3,6 +3,7 @@
 import React, { useActionState, useState } from "react";
 import type { Course } from "@prisma/client";
 import { parseCurriculum, slugify, type CourseModule } from "@/lib/courses";
+import { compressImageFile } from "@/lib/compress-image";
 import type { CourseFormState } from "./actions";
 
 type CourseFormProps = {
@@ -29,9 +30,36 @@ export default function CourseForm({ action, course }: CourseFormProps) {
   const [title, setTitle] = useState(course?.title ?? "");
   const [slug, setSlug] = useState(course?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(course));
+  const [imageNote, setImageNote] = useState<string | null>(null);
   const [modules, setModules] = useState<EditableModule[]>(() =>
     course ? toEditable(parseCurriculum(course.curriculum)) : []
   );
+
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const original = input.files?.[0];
+    if (!original) {
+      setImageNote(null);
+      return;
+    }
+
+    try {
+      const compressed = await compressImageFile(original);
+      if (compressed !== original && typeof DataTransfer !== "undefined") {
+        const dt = new DataTransfer();
+        dt.items.add(compressed);
+        input.files = dt.files;
+        const origMb = (original.size / 1024 / 1024).toFixed(2);
+        const compMb = (compressed.size / 1024 / 1024).toFixed(2);
+        setImageNote(`Auto-compressed: ${origMb} MB → ${compMb} MB`);
+      } else {
+        const origMb = (original.size / 1024 / 1024).toFixed(2);
+        setImageNote(`Ready to upload (${origMb} MB)`);
+      }
+    } catch {
+      setImageNote(null);
+    }
+  };
 
   const handleTitleChange = (value: string) => {
     setTitle(value);
@@ -221,8 +249,11 @@ export default function CourseForm({ action, course }: CourseFormProps) {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="adminInput"
+          onChange={handleImageChange}
         />
-        <span className="adminMuted">JPEG, PNG or WebP up to 5MB.</span>
+        <span className="adminMuted">
+          {imageNote ?? "JPEG, PNG or WebP — large images are automatically compressed before upload."}
+        </span>
       </div>
 
       {/* Interactive Curriculum Module Builder */}
