@@ -63,25 +63,13 @@ export default function CertificationSection() {
           </div>
 
           <div className={styles.badgeCol}>
-            <div className={styles.seal}>
-              <span className={styles.sealTag}>CERTIFIED EUROPEAN INSTITUTE</span>
-              <div className={styles.sealIcon}>
-                <Image
-                  src="/assets/images/itti-logo.png"
-                  alt="ITTI European Certification logo"
-                  width={490}
-                  height={753}
-                  className={styles.sealLogo}
-                />
-              </div>
-              <span className={styles.sealLabel}>BARCELONA · EUROPE</span>
-              <strong className={styles.sealTitle}>
-                Certified International
-                <br />
-                Credential
-              </strong>
-              <span className={styles.sealSub}>Global Sports Recognition</span>
-            </div>
+            <Image
+              src="/assets/images/itti-logo.png"
+              alt="ITTI Sports Institute Barcelona"
+              width={490}
+              height={753}
+              className={styles.sealLogo}
+            />
           </div>
         </div>
       </div>

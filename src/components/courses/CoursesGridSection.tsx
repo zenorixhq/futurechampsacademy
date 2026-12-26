@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 import { scrollReveal } from "@/lib/motion";
 import Asterisk from "@/components/common/Asterisk";
 import CourseCard, { type CourseCardData } from "./CourseCard";
+import CourseRowArrows from "./CourseRowArrows";
 import styles from "./CoursesGridSection.module.css";
 
 interface CoursesGridSectionProps {
@@ -25,6 +26,7 @@ export default function CoursesGridSection({
   hideWhenEmpty = false,
 }: CoursesGridSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -47,12 +49,15 @@ export default function CoursesGridSection({
   return (
     <section ref={containerRef} id={id} className={styles.section}>
       <div className={styles.container}>
-        <div className={`${styles.header} courses-header-anim`}>
-          <span className={styles.eyebrow}>
-            <Asterisk /> {eyebrow}
-          </span>
-          <h2 className={styles.title}>{title}</h2>
-          <p className={styles.desc}>{description}</p>
+        <div className={`${styles.headerRow} courses-header-anim`}>
+          <div className={styles.header}>
+            <span className={styles.eyebrow}>
+              <Asterisk /> {eyebrow}
+            </span>
+            <h2 className={styles.title}>{title}</h2>
+            <p className={styles.desc}>{description}</p>
+          </div>
+          <CourseRowArrows gridRef={gridRef} itemCount={courses.length} />
         </div>
 
         {courses.length === 0 ? (
@@ -60,7 +65,7 @@ export default function CoursesGridSection({
             <p>New programs are coming soon. Check back shortly!</p>
           </div>
         ) : (
-          <div className={styles.grid}>
+          <div ref={gridRef} className={styles.grid}>
             {courses.map((course) => (
               <CourseCard
                 key={course.slug}

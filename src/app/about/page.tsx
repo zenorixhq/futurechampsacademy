@@ -17,8 +17,10 @@ import EditorialCTASection from "@/components/inner-pages/EditorialCTASection";
 import { getSiteImages, sitePhoto } from "@/lib/site-images";
 import prisma from "@/lib/prisma";
 
+export const revalidate = 60;
+
 export default async function AboutPage() {
-  const [photos, facultyData] = await Promise.all([
+  const [photos, facultyData, dbLeaders] = await Promise.all([
     getSiteImages([
       "leader-praveen", 
       "leader-regin", 
@@ -31,13 +33,19 @@ export default async function AboutPage() {
       where: { category: { in: ["core", "guest"] } },
       orderBy: { order: "asc" },
     }),
+    prisma.leader.findMany({
+      orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+    }),
   ]);
 
-  const leaders = [
-    { name: "Praveen Raman", role: "Founder", photo: sitePhoto(photos, "leader-praveen") },
-    { name: "Regin C", role: "Co-Founder", photo: sitePhoto(photos, "leader-regin") },
-    { name: "Sayandh T M", role: "CEO, Academic Director", photo: sitePhoto(photos, "leader-sayandh") },
-  ];
+  const leaders =
+    dbLeaders.length > 0
+      ? dbLeaders.map((l) => ({ id: l.id, name: l.name, role: l.role, photo: l.image }))
+      : [
+          { name: "Praveen Raman", role: "Founder", photo: sitePhoto(photos, "leader-praveen") },
+          { name: "Regin C", role: "Co-Founder", photo: sitePhoto(photos, "leader-regin") },
+          { name: "Sayandh T M", role: "CEO, Academic Director", photo: sitePhoto(photos, "leader-sayandh") },
+        ];
 
   return (
     <>

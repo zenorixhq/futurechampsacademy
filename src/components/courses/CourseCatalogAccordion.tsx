@@ -6,6 +6,7 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import Asterisk from "@/components/common/Asterisk";
 import CourseCard from "./CourseCard";
+import CourseRowArrows from "./CourseRowArrows";
 import CourseOverviewSection from "@/components/inner-pages/CourseOverviewSection";
 import CurriculumAccordion from "@/components/inner-pages/CurriculumAccordion";
 import CareerOutcomesSection from "@/components/inner-pages/CareerOutcomesSection";
@@ -47,6 +48,7 @@ export default function CourseCatalogAccordion({
   const [hasSwitched, setHasSwitched] = useState(false);
 
   const didInitRef = React.useRef(false);
+  const gridRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (didInitRef.current) return;
@@ -130,17 +132,20 @@ export default function CourseCatalogAccordion({
           style={{ scrollMarginTop: "80px" }}
         >
           <div className={styles.container}>
-            <div className={styles.header}>
-              <span className={styles.eyebrow}>
-                <Asterisk /> OUR PROGRAMS
-              </span>
-              <h2 className={styles.title}>Explore Our Courses</h2>
-              <p className={styles.desc}>
-                Select a program below to view its full overview, curriculum modules, and career opportunities.
-              </p>
+            <div className={styles.headerRow}>
+              <div className={styles.header}>
+                <span className={styles.eyebrow}>
+                  <Asterisk /> OUR PROGRAMS
+                </span>
+                <h2 className={styles.title}>Explore Our Courses</h2>
+                <p className={styles.desc}>
+                  Select a program below to view its full overview, curriculum modules, and career opportunities.
+                </p>
+              </div>
+              <CourseRowArrows gridRef={gridRef} itemCount={courses.length} />
             </div>
 
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
               {courses.map((course) => {
                 const isSelected = activeCourse.slug === course.slug;
                 return (

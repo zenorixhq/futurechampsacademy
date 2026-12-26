@@ -232,6 +232,19 @@ async function main() {
   })
   console.log(`Ensured course: ${defaultCourseSlug}`)
 
+  // Seed default Leaders only if none exist
+  const existingLeaders = await prisma.leader.count()
+  if (existingLeaders === 0) {
+    await prisma.leader.createMany({
+      data: [
+        { name: 'Praveen Raman', role: 'Founder', order: 1 },
+        { name: 'Regin C', role: 'Co-Founder', order: 2 },
+        { name: 'Sayandh T M', role: 'CEO, Academic Director', order: 3 },
+      ],
+    })
+    console.log('Seeded default leadership members')
+  }
+
   // Seed admin user
   const email = process.env.ADMIN_EMAIL
   const password = process.env.ADMIN_PASSWORD

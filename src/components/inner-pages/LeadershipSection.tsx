@@ -15,6 +15,7 @@ const leaders = [
 ];
 
 export interface TeamMember {
+  id?: string;
   name: string;
   role: string;
   /** Real photo URL; falls back to the grey placeholder when absent */
@@ -57,7 +58,7 @@ export default function LeadershipSection({
 
         <div className={`${styles.grid} ${members.length === 4 ? styles.grid4 : ""}`}>
           {members.map((leader) => (
-            <article key={leader.name} className={`${styles.card} leadership-card-anim`}>
+            <article key={leader.id ?? leader.name} className={`${styles.card} leadership-card-anim`}>
               <div className={styles.portrait}>
                 {leader.photo ? (
                   <Image
