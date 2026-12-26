@@ -58,6 +58,7 @@ export default function TickerSection() {
   }, { scope: containerRef });
 
   const tickerItems = [
+    "European Certification — Barcelona",
     "Sports Media Management",
     "Sports Digital Content",
     "Digital Marketing",

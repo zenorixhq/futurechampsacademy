@@ -1,6 +1,7 @@
 import React from "react";
 import HeroSection from "./sections/HeroSection";
 import TickerSection from "./sections/TickerSection";
+import CertificationSection from "./sections/CertificationSection";
 import AboutAgencySection from "./sections/AboutAgencySection";
 import ServicesSection from "./sections/ServicesSection";
 import FacultySection from "./sections/FacultySection";
@@ -38,6 +39,7 @@ export default async function MainContent() {
     <main>
       <HeroSection />
       <TickerSection />
+      <CertificationSection />
       <AboutAgencySection />
       <ServicesSection courses={courses} />
       <FacultySection facultyData={facultyData} />
